@@ -3,7 +3,8 @@
 
 # Do two versions of spDBL give the same results? Run every help-page example
 # and a reduced Listing 1 workflow (both emulator covariances, a Stan
-# calibration from mode starts with checkpoints, and predictions) on the
+# calibration from mode starts with checkpoints, and predictions at observed,
+# held-out and off-grid locations) on the
 # spDBL installed in a library, saving everything they create; then compare
 # two such runs object by object with identical().
 #   Rscript benchmarks/compare_versions.R run <library> <out.rds> [work dir]
@@ -131,7 +132,22 @@ run_workflow <- function(work) {
   out$fit <- fit
   out$fit_summary <- summary(fit)
   out$predict <- calibration_predict(fit)
-  out$predict_sites <- calibration_predict(fit, sites = c(1, 2))
+  # As in the calibration_predict() example (which runs only interactively):
+  # leave two grid sites out of the calibration and predict them, then
+  # predict two points between cell centres with the kernel behind U.
+  held_out <- c(8, 15)
+  fit_held <- suppressWarnings(calibration_fit(cal, d$field$z[, -held_out], d$field$U,
+    locations = d$field$locations[-held_out], draws = 1:2, chains = 1, iter = 200,
+    seed = 1, refresh = 0))
+  out$fit_held <- fit_held
+  out$predict_sites <- calibration_predict(fit_held, sites = held_out)
+  phi <- 3 / (0.5 * max(stats::dist(d$grid)))
+  kernel <- function(a, b) {
+    h <- sqrt(outer(a[, 1], b[, 1], "-")^2 + outer(a[, 2], b[, 2], "-")^2)
+    (1.1 * exp(-phi * h) + 1e-4 * (h == 0)) / 1.1001
+  }
+  out$predict_points <- calibration_predict(fit_held, coords = rbind(c(2.5, 3.25), c(4.6, 1.2)),
+    discrepancy_kernel = kernel, field = "bilinear")
   normalize_paths(sanitize(out))
 }
 
