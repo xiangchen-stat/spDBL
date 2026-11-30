@@ -27,6 +27,7 @@ test_that(".rinvwishart draws exactly what matrixsampling::rinvwishart draws", {
 test_that(".rinvwishart checks its arguments as before", {
   Omega <- diag(3)
   expect_error(.rinvwishart(0, 5, Omega), "positive integer")
+  expect_error(.rinvwishart(1, "5", Omega), "positive number")
   expect_error(.rinvwishart(1, 1, Omega), "greater than the dimension")
   expect_error(.rinvwishart(1, 5, matrix(c(1, 0.5, 0, 1), 2)), "not symmetric")
   expect_silent(.rinvwishart(1, 5, matrix(c(1, 0.5, 0, 1), 2), check_symmetry = FALSE))
@@ -70,4 +71,6 @@ test_that(".ldmatnorm and .ldmatt equal mniw's matrix normal and matrix t", {
   }
   expect_error(.ldmatnorm(diag(2), diag(3), diag(2), diag(2)), "Lambda")
   expect_error(.ldmatt(diag(2), diag(2), diag(3), diag(2), 3), "SigmaR")
+  expect_error(.ldmatnorm(diag(2), diag(2), diag(2), diag(3)), "SigmaC")
+  expect_error(.ldmatt(diag(2), diag(2), diag(2), diag(2), NA), "finite")
 })
