@@ -218,7 +218,7 @@ gen_calibrate_data <- function(ycal_mat, para_gen_cal, U_gen){
     beta <- para_gen_cal$b^t * para_gen_cal$d0
     tau2_t <- 1 / stats::rgamma(n = 1, shape = alpha, rate = beta)
     tau2 <- c(tau2, tau2_t)
-    e_u <- mniw::rmNorm(n = 1, mu = rep(0, s_cal), Sigma = tau2_t * U_gen)
+    e_u <- .rmvnorm1(mu = rep(0, s_cal), Sigma = tau2_t * U_gen)
     if (t == 1) {
       u_t <- para_gen_cal$u0 + e_u
       u[t,] <- u_t
@@ -334,7 +334,7 @@ gen_prior_u_tau2 <- function(n0, d0, b, m0, M0, U, nT_cal){
   # t = 0
   tau2_t <- 1 / stats::rgamma(n = 1, shape = n0, rate = d0)
   tau2_0 <- tau2_t
-  u_t <- mniw::rmNorm(n = 1, mu = m0, Sigma = tau2_t * M0)
+  u_t <- .rmvnorm1(mu = m0, Sigma = tau2_t * M0)
   u0 <- u_t
   # t = 1:T
   for (t in 1:nT_cal) {
@@ -342,7 +342,7 @@ gen_prior_u_tau2 <- function(n0, d0, b, m0, M0, U, nT_cal){
     beta <- b^t * d0
     tau2_t <- 1 / stats::rgamma(n = 1, shape = alpha, rate = beta)
     tau2 <- c(tau2, tau2_t)
-    e_u <- mniw::rmNorm(n = 1, mu = zero_s, Sigma = tau2_t * U)
+    e_u <- .rmvnorm1(mu = zero_s, Sigma = tau2_t * U)
     u_t <- u_t + e_u
     u[t,] <- u_t
   }
@@ -671,7 +671,7 @@ update_y_eta <- function(eta, nsam, Nx, Ny, N_people, nT_ori, nT, nT_cal, N_sp, 
   y_arry <- array(dim = c(nT_cal, N_sp_train, nsam))
   for (t in 1:nT_cal) {
     for (i in 1:nsam) {
-      y_arry[t,,i] <- mniw::rmNorm(n = 1, mu = mu_arry_train[t,,i],
+      y_arry[t,,i] <- .rmvnorm1(mu = mu_arry_train[t,,i],
                                     Sigma = Sigma_eta_train)
     }
   }
@@ -795,7 +795,7 @@ update_y_eta_one <- function(eta, ind_sam, Nx, Ny, N_people, nT_ori, nT, nT_cal,
   y_arry <- array(dim = c(nT_cal, N_sp_train))
   for (t in 1:nT_cal) {
     for (i in ind_sam) {
-      y_arry[t,] <- mniw::rmNorm(n = 1, mu = mu_arry_train[t,],
+      y_arry[t,] <- .rmvnorm1(mu = mu_arry_train[t,],
                                   Sigma = Sigma_eta_train)
     }
   }
@@ -961,7 +961,7 @@ sample_y_eta_one <- function(ind_sam, nT_cal, N_sp_train, mu_arry_train, Sigma_e
   y_arry <- array(dim = c(nT_cal, N_sp_train))
   for (t in 1:nT_cal) {
     for (i in ind_sam) {
-      y_arry[t,] <- mniw::rmNorm(n = 1, mu = mu_arry_train[t,],
+      y_arry[t,] <- .rmvnorm1(mu = mu_arry_train[t,],
                                  Sigma = Sigma_eta_train)
     }
   }

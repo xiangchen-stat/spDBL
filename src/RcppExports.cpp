@@ -49,6 +49,47 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rmvnorm_chol_cpp
+Eigen::VectorXd rmvnorm_chol_cpp(const Eigen::VectorXd& mu, const Eigen::MatrixXd& Sigma);
+RcppExport SEXP _spDBL_rmvnorm_chol_cpp(SEXP muSEXP, SEXP SigmaSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::VectorXd& >::type mu(muSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type Sigma(SigmaSEXP);
+    rcpp_result_gen = Rcpp::wrap(rmvnorm_chol_cpp(mu, Sigma));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ldmatnorm_cpp
+double ldmatnorm_cpp(const Eigen::MatrixXd& X, const Eigen::MatrixXd& Lambda, const Eigen::MatrixXd& SigmaR, const Eigen::MatrixXd& SigmaC);
+RcppExport SEXP _spDBL_ldmatnorm_cpp(SEXP XSEXP, SEXP LambdaSEXP, SEXP SigmaRSEXP, SEXP SigmaCSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type Lambda(LambdaSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type SigmaR(SigmaRSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type SigmaC(SigmaCSEXP);
+    rcpp_result_gen = Rcpp::wrap(ldmatnorm_cpp(X, Lambda, SigmaR, SigmaC));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ldmatt_cpp
+double ldmatt_cpp(const Eigen::MatrixXd& X, const Eigen::MatrixXd& Lambda, const Eigen::MatrixXd& SigmaR, const Eigen::MatrixXd& SigmaC, double nu);
+RcppExport SEXP _spDBL_ldmatt_cpp(SEXP XSEXP, SEXP LambdaSEXP, SEXP SigmaRSEXP, SEXP SigmaCSEXP, SEXP nuSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type Lambda(LambdaSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type SigmaR(SigmaRSEXP);
+    Rcpp::traits::input_parameter< const Eigen::MatrixXd& >::type SigmaC(SigmaCSEXP);
+    Rcpp::traits::input_parameter< double >::type nu(nuSEXP);
+    rcpp_result_gen = Rcpp::wrap(ldmatt_cpp(X, Lambda, SigmaR, SigmaC, nu));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rmn_cpp
 Eigen::MatrixXd rmn_cpp(const Eigen::MatrixXd& m, const Eigen::MatrixXd& U, const Eigen::MatrixXd& V);
 RcppExport SEXP _spDBL_rmn_cpp(SEXP mSEXP, SEXP USEXP, SEXP VSEXP) {
@@ -79,6 +120,9 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_spDBL_BS_1step_cpp", (DL_FUNC) &_spDBL_BS_1step_cpp, 8},
     {"_spDBL_FF_1step_cpp", (DL_FUNC) &_spDBL_FF_1step_cpp, 10},
+    {"_spDBL_rmvnorm_chol_cpp", (DL_FUNC) &_spDBL_rmvnorm_chol_cpp, 2},
+    {"_spDBL_ldmatnorm_cpp", (DL_FUNC) &_spDBL_ldmatnorm_cpp, 4},
+    {"_spDBL_ldmatt_cpp", (DL_FUNC) &_spDBL_ldmatt_cpp, 5},
     {"_spDBL_rmn_cpp", (DL_FUNC) &_spDBL_rmn_cpp, 3},
     {"_spDBL_rmn_chol_cpp", (DL_FUNC) &_spDBL_rmn_chol_cpp, 3},
     {NULL, NULL, 0}

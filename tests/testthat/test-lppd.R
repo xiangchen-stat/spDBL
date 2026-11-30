@@ -62,7 +62,7 @@ test_that("lppd_IW_1t is the matrix-t predictive of the MNIW model", {
   expect_equal(lppd_IW_1t(Yt, Ft, Vt, st, St, nt, Dt), expected, tolerance = 1e-8)
   # Monte Carlo over Sigma ~ IW(nt, Dt) agrees with the closed form.
   set.seed(54)
-  Sig <- matrixsampling::rinvwishart(4000, nt, Dt)
+  Sig <- .rinvwishart(4000, nt, Dt)
   dens <- vapply(seq_len(4000), function(i) exp(log_dmatnorm(Yt, Ft %*% st,
     Ft %*% St %*% t(Ft) + Vt, Sig[, , i])), numeric(1))
   expect_equal(log(mean(dens)), expected, tolerance = 0.05)

@@ -1,6 +1,6 @@
 Package: spDBL
 Title: Dynamic Bayesian Learning for Spatiotemporal Mechanistic Models
-Version: 1.2.0
+Version: 1.2.1
 Authors@R: c(
     person("Xiang", "Chen", email = "xiangchen@ucla.edu", role = c("aut", "cre")),
     person("Sudipto", "Banerjee", email = "sudipto@ucla.edu", role = c("aut"))
@@ -28,15 +28,11 @@ LinkingTo:
     RcppEigen
 Imports:
     Rcpp,
-    matrixsampling,
-    mniw,
     utils,
     tools,
     methods,
     graphics,
-    stats,
-    readr,
-    rlang (>= 1.0.0)
+    stats
 Suggests:
     deSolve,
     ReacTran,
@@ -48,6 +44,8 @@ Suggests:
     knitr,
     rmarkdown,
     loo,
+    matrixsampling,
+    mniw,
     rstan (>= 2.32.7)
 Config/testthat/edition: 3
 VignetteBuilder: knitr

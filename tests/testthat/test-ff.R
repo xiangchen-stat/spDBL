@@ -166,6 +166,25 @@ test_that("read_big_csv_quick reads rectangular blocks", {
     cols = c(1, 4), header = FALSE))), x[1:2, ])
 })
 
+test_that("read_big_csv_quick returns a data frame parsed like base R", {
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path), add = TRUE)
+  set.seed(5)
+  x <- matrix(stats::rnorm(60) * 10^stats::runif(60, -8, 8), 10, 6)
+  utils::write.csv(x, path, row.names = FALSE)
+  base <- unname(as.matrix(utils::read.csv(path)))
+  block <- read_big_csv_quick(path, rows = c(3, 7), cols = c(2, 5))
+  expect_s3_class(block, "data.frame")
+  expect_false(inherits(block, "tbl_df"))
+  expect_named(block, paste0("X", 2:5))
+  expect_identical(unname(as.matrix(block)), base[3:7, 2:5])
+  expect_identical(unname(as.matrix(read_big_csv_quick(path))), base)
+  expect_identical(unname(as.matrix(read_big_csv_quick(path, cols = c(4, Inf)))),
+                   base[, 4:6])
+  expect_error(read_big_csv_quick(path, cols = c(2, 7)), "columns 1 to 6")
+  expect_error(read_big_csv_quick(path, rows = c(4, 3)), "rows")
+})
+
 # Split full-grid matrices into the snake-ordered blocks used by FF_bigdata_R.
 snake_blocks <- function(full, ind, ar2_offset = NULL) {
   lapply(seq_len(nrow(ind)), function(i) {

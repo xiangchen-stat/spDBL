@@ -11,6 +11,8 @@ vignette: >
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+# The draw-based comparison uses mniw (suggested, not imported).
+has_mniw <- requireNamespace("mniw", quietly = TRUE)
 ```
 
 This vignette adapts Sudipto Banerjee's development example on analytical WAIC
@@ -111,12 +113,14 @@ simulation is unnecessary for these analytical quantities.
 
 ## Compare with posterior draws
 
-The imported `mniw` package supplies paired coefficient and covariance draws.
+The `mniw` package supplies paired coefficient and covariance draws. It is
+suggested, not imported: spDBL's own scores do not need it, and the next two
+chunks run only when it is installed.
 `rMNIW()` uses the coefficient **covariance** `Sigma = post$Vbnew` with
 `prec = FALSE`. Its `X` and `V` components are arrays with dimensions
 `p x q x S` and `q x q x S`.
 
-```{r sampled-waic}
+```{r sampled-waic, eval = has_mniw}
 set.seed(123)
 draws <- mniw::rMNIW(4000L, Lambda = post$Cnew, Sigma = post$Vbnew,
                      Psi = post$Snew, nu = post$vnew, prec = FALSE)
@@ -140,7 +144,7 @@ denominator $S-1$.
 The returned `log_lik` matrix has draws in rows and observations in columns.
 `loo` is optional; it is not needed to compute either spDBL score.
 
-```{r loo-comparison}
+```{r loo-comparison, eval = has_mniw}
 if (requireNamespace("loo", quietly = TRUE)) {
   reference <- loo::waic(sampled$log_lik)
   comparison <- rbind(comparison, data.frame(

@@ -11,21 +11,24 @@
 
 #' Read a rectangular block from a large CSV file
 #'
-#' Efficiently reads a contiguous rectangular block of rows and columns from a
-#' CSV file using \code{readr::read_csv}. Useful for processing big data in
-#' chunks without loading the entire file into memory.
+#' Reads a contiguous rectangular block of rows and columns from a numeric CSV
+#' file with base R's \code{\link[base]{scan}}, storing only the requested
+#' columns. Useful for processing big data in chunks without loading the
+#' entire file into memory.
 #'
 #' @param filename Character. Path to the CSV file.
 #' @param rows Integer vector of length 2 giving the first and last row indices
 #'   to read (1-based, excluding the header row if \code{header = TRUE}).
 #'   Use \code{c(1, Inf)} to read all rows. Defaults to \code{c(1, Inf)}.
 #' @param cols Integer vector of length 2 giving the first and last column
-#'   indices to read. Use \code{c(1, Inf)} to read all columns. Defaults to
-#'   \code{c(1, Inf)}.
+#'   indices to read; a last index of \code{Inf} means the last column. Use
+#'   \code{c(1, Inf)} to read all columns. Defaults to \code{c(1, Inf)}.
 #' @param header Logical. Whether the file has a header row. Defaults to
 #'   \code{TRUE}.
 #'
-#' @return A \code{tibble} (from \code{readr}) containing the requested block.
+#' @return A data frame of the requested block, with numeric columns named
+#'   \code{X} followed by their index in the file. (Versions before 1.2.1
+#'   returned a tibble.)
 #'
 #' @examples
 #' f <- file.path(tempdir(), "big.csv")
@@ -34,24 +37,20 @@
 #' unlink(f)
 #' @export
 read_big_csv_quick <- function(filename, rows = c(1,Inf), cols = c(1,Inf), header=TRUE) {
-
-  if (is.finite(cols[2])) {
-    #TODO: How to suppress progress bar here?
-    out <- read_csv(file = filename, col_names = FALSE,
-                    skip = rows[1] - 1 + as.integer(header),
-                    n_max = rows[2] - rows[1] + 1,
-                    col_select = cols[1]:cols[2],
-                    show_col_types = FALSE)
-
-  } else {
-    #TODO: something is going on with this read_csv that is throwing an error, but when I run it in the R shell, it works fine. Oddly, neglecting this option does not throw an error.
-    out <- read_csv(file = filename, col_names = FALSE,
-                    skip = rows[1] - 1 + as.integer(header),
-                    n_max = rows[2] - rows[1] + 1,
-                    show_col_types = FALSE)
-  }
-
-  return(out)
+  n_rows <- rows[2] - rows[1] + 1
+  if (n_rows < 1) stop("rows[2] must not be smaller than rows[1]", call. = FALSE)
+  # Number of fields, from the first line (the header, if any).
+  n_col <- length(scan(filename, what = "", sep = ",", nlines = 1L, quiet = TRUE))
+  last <- if (is.finite(cols[2])) cols[2] else n_col
+  if (cols[1] < 1 || last > n_col || cols[1] > last)
+    stop(sprintf("cols must lie within the file's columns 1 to %d", n_col), call. = FALSE)
+  idx <- seq.int(cols[1], last)
+  # NULL fields are skipped without being stored.
+  what <- rep(list(NULL), n_col)
+  what[idx] <- list(double())
+  x <- scan(filename, what = what, sep = ",", skip = rows[1] - 1 + as.integer(header),
+            nmax = if (is.finite(n_rows)) n_rows else -1L, quiet = TRUE)
+  as.data.frame(x[idx], col.names = paste0("X", idx))
 }
 
 

@@ -130,8 +130,8 @@ FFBS_sampling <- function(nsam, para_ffbs, F_ls, G_ls, nT, delta = 1,
   if (delta != 1) stop("The IW samplers currently require delta = 1")
   p <- nrow(ff[[E]]$mt)
   C <- ncol(ff[[E]]$mt)
-  Sigma <- matrixsampling::rinvwishart(nsam, nu = ff[[E]]$nt,
-    Omega = check_pds(ff[[E]]$Dt), epsilon = 0, checkSymmetry = FALSE)
+  Sigma <- .rinvwishart(nsam, nu = ff[[E]]$nt,
+    Omega = check_pds(ff[[E]]$Dt), check_symmetry = FALSE)
   Sigma <- array(Sigma, c(C, C, nsam))
   if (!isTRUE(keep_draws)) {
     # As in sample_calibration_emulator(): keep each episode's starting
