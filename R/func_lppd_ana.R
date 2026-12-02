@@ -81,8 +81,8 @@ dMTig <- function(Y, m, M, nu, d, R, log=TRUE) {
 lppd_IW_1t <- function(Yt, Ft, Vt, st, St, nt, Dt) {
   # note nu = nt - S + 1; hyper T is not matrix t
   S <- dim(Yt)[2]
-  lppd <- mniw::dMT(X = Yt, Lambda = Ft %*% st, SigmaR = Ft %*% St %*% t(Ft) + Vt,
-                    nu = nt - S + 1, SigmaC = Dt, log = TRUE)
+  lppd <- .ldmatt(X = Yt, Lambda = Ft %*% st, SigmaR = Ft %*% St %*% t(Ft) + Vt,
+                  nu = nt - S + 1, SigmaC = Dt)
   return(lppd)
 }
 
@@ -154,7 +154,7 @@ lppd_IG_1t <- function(Yt, Ft, Vt, st, St, nt, Dt, R) {
 #'            St = res$bs$St[, , 2])
 #' @export
 lppd_id_1t <- function (Yt, Ft, Vt, st, St) {
-  lppd <- mniw::dMNorm(X = Yt, Lambda = Ft %*% st,
-                       SigmaR = make_pds(Ft %*% St %*% t(Ft) + Vt), SigmaC = diag(ncol(Yt)), log=TRUE)
+  lppd <- .ldmatnorm(X = Yt, Lambda = Ft %*% st,
+                     SigmaR = make_pds(Ft %*% St %*% t(Ft) + Vt), SigmaC = diag(ncol(Yt)))
   return(lppd)
 }

@@ -120,7 +120,7 @@ MNIW_sampler <- function(nsam, X, v, S, C, Vb){
   p <- ncol(X)
   q <- ncol(S)
 
-  sigma <- matrixsampling::rinvwishart(nsam, nu = v, Omega = S, epsilon = 0, checkSymmetry = F)
+  sigma <- .rinvwishart(nsam, nu = v, Omega = S, check_symmetry = FALSE)
   B <- array(dim = c(p, q, nsam))
 
   for (i in 1:nsam) {

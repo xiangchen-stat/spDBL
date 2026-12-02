@@ -392,15 +392,18 @@ fit_calibration_rstan <- function(emulator, z, U,
     } else matrix(if (identical(init, "midpoint")) 0.5 else init,
                   chains, data$D, byrow = TRUE)
     # A fit saved by an earlier run with identical data and settings is
-    # reused, so an interrupted calibration resumes where it stopped.
+    # reused, so an interrupted calibration resumes where it stopped. The
+    # checkpoint stores the data and settings themselves (not a hash), and
+    # they must be identical. Checkpoints written before 1.2.1 stored a hash,
+    # so they are refitted once.
     checkpoint <- if (!is.null(checkpoint_dir))
       file.path(checkpoint_dir, sprintf("conditional_%03d.rds", m))
-    fingerprint <- if (!is.null(checkpoint)) rlang::hash(list(data = data,
+    fingerprint <- if (!is.null(checkpoint)) list(data = data,
       eta_start = if (mode_init) list("mode", mode_starts) else eta_start,
       chains = chains, iter = iter, warmup = warmup,
       seed = seed + j, draws_per_emulator = draws_per_emulator, control = control,
       marginal_discrepancy = marginal_discrepancy,
-      program = tryCatch(model@model_code, error = function(e) NULL)))
+      program = tryCatch(model@model_code, error = function(e) NULL))
     if (!is.null(checkpoint) && file.exists(checkpoint)) {
       saved <- tryCatch(readRDS(checkpoint), error = function(e) NULL)
       if (identical(saved$fingerprint, fingerprint)) {

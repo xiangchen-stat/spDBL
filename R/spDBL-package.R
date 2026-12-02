@@ -16,10 +16,11 @@
 #' @importFrom Rcpp sourceCpp
 #' @importFrom stats dist median quantile rnorm
 #' @importFrom utils write.csv
-#' @importFrom readr read_csv
-#' @importFrom matrixsampling rinvwishart
-#' @importFrom rlang .data
 NULL
+
+# The .data pronoun in ggplot2::aes() is supplied by ggplot2 when it evaluates
+# the aesthetics.
+utils::globalVariables(".data")
 
 # Version of spDBL that built an object, stored with fitted objects so saved
 # results record the code that produced them.

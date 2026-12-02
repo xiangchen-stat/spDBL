@@ -9,6 +9,18 @@ FF_1step_cpp <- function(Yt, Ft, Gt, Wt, Vt, mt_1, Mt_1, nt_1, Dt_1, delta = 1.0
     .Call(`_spDBL_FF_1step_cpp`, Yt, Ft, Gt, Wt, Vt, mt_1, Mt_1, nt_1, Dt_1, delta)
 }
 
+rmvnorm_chol_cpp <- function(mu, Sigma) {
+    .Call(`_spDBL_rmvnorm_chol_cpp`, mu, Sigma)
+}
+
+ldmatnorm_cpp <- function(X, Lambda, SigmaR, SigmaC) {
+    .Call(`_spDBL_ldmatnorm_cpp`, X, Lambda, SigmaR, SigmaC)
+}
+
+ldmatt_cpp <- function(X, Lambda, SigmaR, SigmaC, nu) {
+    .Call(`_spDBL_ldmatt_cpp`, X, Lambda, SigmaR, SigmaC, nu)
+}
+
 rmn_cpp <- function(m, U, V) {
     .Call(`_spDBL_rmn_cpp`, m, U, V)
 }

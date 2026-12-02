@@ -12,6 +12,7 @@ waic_fixture <- function() {
 }
 
 test_that("analytical row densities agree with independent matrix-t densities", {
+  skip_if_not_installed("mniw")
   f <- waic_fixture()
   rownames(f$Y) <- paste0("row", seq_len(nrow(f$Y)))
   score <- do.call(compute_analytical_waic, f)
@@ -53,6 +54,7 @@ test_that("analytical WAIC supports a univariate inverse-gamma posterior", {
 })
 
 test_that("analytical scores agree with independent MNIW posterior draws", {
+  skip_if_not_installed("mniw")
   skip_on_cran()  # slow; runs in CI (NOT_CRAN=true)
   f <- waic_fixture()
   set.seed(163)
@@ -69,6 +71,7 @@ test_that("analytical scores agree with independent MNIW posterior draws", {
 })
 
 test_that("sample log likelihoods agree with direct normal densities", {
+  skip_if_not_installed("mniw")
   f <- waic_fixture()
   set.seed(72)
   draws <- mniw::rMNIW(12L, Lambda = f$mn, Sigma = f$Mn,
@@ -87,6 +90,7 @@ test_that("sample log likelihoods agree with direct normal densities", {
 })
 
 test_that("sample scores match loo aggregation on identical likelihood draws", {
+  skip_if_not_installed("mniw")
   skip_if_not_installed("loo")
   f <- waic_fixture()
   set.seed(73)

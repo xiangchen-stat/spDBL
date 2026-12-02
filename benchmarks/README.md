@@ -18,6 +18,7 @@ calibration quality. The scripts live outside the package build
 | E3 chain diagnostic | `e3_chain_diagnostic.R` | 24 NUTS chains from random starts on one replicate and emulator draw: where each chain starts and settles, and its log density (the local modes in the manuscript). |
 | E3 MLE check | `e3_rc_mle_check.R` | Where RobustCalibration stores its maximum-likelihood estimate and how long a multi-start fit takes (used to start its chains in profile `mode`). |
 | Listing 1 | `listing1.R`, `listing1_run.R` | The manuscript's Listing 1, run exactly as printed, with its output, run time, git commit and session. |
+| Version comparison | `compare_versions.R` | Runs every help-page example and a reduced Listing 1 workflow on an installed spDBL and compares two such runs with `identical()`, to show that a change (e.g. 1.2.1's own samplers instead of imported ones) leaves results unchanged. `hoffman2/compare_versions.sh` runs it for two git refs. |
 
 `paper/` holds the scripts that draw the manuscript's Figures 1 to 3 and
 write its appendix tables from the committed results; run them from the

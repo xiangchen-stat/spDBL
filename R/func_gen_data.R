@@ -165,7 +165,7 @@ gen_ffbs_data <- function(N, S, p, nT){
   M0 <- gen_pd_matrix(p)
   n0 <- S + 2
   D0 <- gen_pd_matrix(S)
-  Sigmapre <- rinvwishart(1, nu = n0, Omega = D0, epsilon = 0, checkSymmetry = TRUE)
+  Sigmapre <- .rinvwishart(1, nu = n0, Omega = D0, check_symmetry = TRUE)
   Sigma <- matrix(Sigmapre, ncol = S, nrow = S)
   G0 <- diag(1, nrow = p)
   # generate F0

@@ -14,19 +14,22 @@ to read (1-based, excluding the header row if \code{header = TRUE}).
 Use \code{c(1, Inf)} to read all rows. Defaults to \code{c(1, Inf)}.}
 
 \item{cols}{Integer vector of length 2 giving the first and last column
-indices to read. Use \code{c(1, Inf)} to read all columns. Defaults to
-\code{c(1, Inf)}.}
+indices to read; a last index of \code{Inf} means the last column. Use
+\code{c(1, Inf)} to read all columns. Defaults to \code{c(1, Inf)}.}
 
 \item{header}{Logical. Whether the file has a header row. Defaults to
 \code{TRUE}.}
 }
 \value{
-A \code{tibble} (from \code{readr}) containing the requested block.
+A data frame of the requested block, with numeric columns named
+\code{X} followed by their index in the file. (Versions before 1.2.1
+returned a tibble.)
 }
 \description{
-Efficiently reads a contiguous rectangular block of rows and columns from a
-CSV file using \code{readr::read_csv}. Useful for processing big data in
-chunks without loading the entire file into memory.
+Reads a contiguous rectangular block of rows and columns from a numeric CSV
+file with base R's \code{\link[base]{scan}}, storing only the requested
+columns. Useful for processing big data in chunks without loading the
+entire file into memory.
 }
 \examples{
 f <- file.path(tempdir(), "big.csv")
