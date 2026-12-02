@@ -109,10 +109,12 @@ Posterior simulation is unnecessary for these analytical quantities.
 
 ## Compare with posterior draws
 
-The imported `mniw` package supplies paired coefficient and covariance
-draws. `rMNIW()` uses the coefficient **covariance**
-`Sigma = post$Vbnew` with `prec = FALSE`. Its `X` and `V` components are
-arrays with dimensions `p x q x S` and `q x q x S`.
+The `mniw` package supplies paired coefficient and covariance draws. It
+is suggested, not imported: spDBL’s own scores do not need it, and the
+next two chunks run only when it is installed. `rMNIW()` uses the
+coefficient **covariance** `Sigma = post$Vbnew` with `prec = FALSE`. Its
+`X` and `V` components are arrays with dimensions `p x q x S` and
+`q x q x S`.
 
 ``` r
 

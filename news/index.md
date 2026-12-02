@@ -1,6 +1,42 @@
 # Changelog
 
-## spDBL (development version)
+## spDBL 1.2.1
+
+### Fewer dependencies
+
+- spDBL now imports only Rcpp and packages that ship with R. readr,
+  matrixsampling, mniw and rlang are no longer imported, so installing
+  spDBL installs 2 other packages (Rcpp and RcppEigen) instead of 30.
+  matrixsampling and mniw are suggested, as reference implementations
+  for the tests and for the draws in the model-comparison vignette.
+- The inverse-Wishart sampler
+  ([`FFBS_sampling()`](https://xiangchen-stat.github.io/spDBL/reference/FFBS_sampling.md),
+  [`MNIW_sampler()`](https://xiangchen-stat.github.io/spDBL/reference/MNIW_sampler.md),
+  [`gen_ffbs_data()`](https://xiangchen-stat.github.io/spDBL/reference/gen_ffbs_data.md))
+  and the multivariate normal sampler
+  ([`gen_calibrate_data()`](https://xiangchen-stat.github.io/spDBL/reference/gen_calibrate_data.md)
+  and the other legacy calibration functions) are now spDBL’s own. They
+  draw the same random numbers in the same order as the functions they
+  replace: the inverse-Wishart draws are bit-identical, and the normal
+  draws are bit-identical to mniw built with the same compiler and Eigen
+  version (equal to rounding otherwise).
+- [`lppd_IW_1t()`](https://xiangchen-stat.github.io/spDBL/reference/lppd_IW_1t.md)
+  and
+  [`lppd_id_1t()`](https://xiangchen-stat.github.io/spDBL/reference/lppd_id_1t.md)
+  compute the matrix-t and matrix-normal log densities themselves; they
+  equal mniw’s to rounding (relative differences below 1e-14).
+- [`read_big_csv_quick()`](https://xiangchen-stat.github.io/spDBL/reference/read_big_csv_quick.md)
+  reads with base R’s [`scan()`](https://rdrr.io/r/base/scan.html) and
+  returns a data frame instead of a tibble. Numbers are now parsed to
+  the nearest double, which readr did not always do (relative
+  differences up to about 1e-13), so the out-of-core functions that read
+  CSV files can differ from 1.2.0 at that level. A last column index of
+  `Inf` now means the last column, as documented; readr read every
+  column then.
+- A resumed calibration (`checkpoint_dir`) now stores its data and
+  settings in the checkpoint and reuses a saved fit only when they are
+  identical, instead of comparing an rlang hash. Checkpoints written by
+  earlier versions are refitted once.
 
 ### New features
 
