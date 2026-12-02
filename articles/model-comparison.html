@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Analytical and Sample-Based MNIW Model Comparison</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/vignettes/model-comparison.Rmd" class="external-link"><code>vignettes/model-comparison.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/vignettes/model-comparison.Rmd" class="external-link"><code>vignettes/model-comparison.Rmd</code></a></small>
       <div class="d-none name"><code>model-comparison.Rmd</code></div>
     </div>
 
@@ -189,13 +189,12 @@ Posterior simulation is unnecessary for these analytical quantities.</p>
 <div class="section level2">
 <h2 id="compare-with-posterior-draws">Compare with posterior draws<a class="anchor" aria-label="anchor" href="#compare-with-posterior-draws"></a>
 </h2>
-<p>The <code>mniw</code> package supplies paired coefficient and
-covariance draws. It is suggested, not imported: spDBL’s own scores do
-not need it, and the next two chunks run only when it is installed.
-<code>rMNIW()</code> uses the coefficient <strong>covariance</strong>
-<code>Sigma = post$Vbnew</code> with <code>prec = FALSE</code>. Its
-<code>X</code> and <code>V</code> components are arrays with dimensions
-<code>p x q x S</code> and <code>q x q x S</code>.</p>
+<p>The imported <code>mniw</code> package supplies paired coefficient
+and covariance draws. <code>rMNIW()</code> uses the coefficient
+<strong>covariance</strong> <code>Sigma = post$Vbnew</code> with
+<code>prec = FALSE</code>. Its <code>X</code> and <code>V</code>
+components are arrays with dimensions <code>p x q x S</code> and
+<code>q x q x S</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu">mniw</span><span class="fu">::</span><span class="fu"><a href="https://mlysy.github.io/mniw/reference/MNIW-dist.html" class="external-link">rMNIW</a></span><span class="op">(</span><span class="fl">4000L</span>, Lambda <span class="op">=</span> <span class="va">post</span><span class="op">$</span><span class="va">Cnew</span>, Sigma <span class="op">=</span> <span class="va">post</span><span class="op">$</span><span class="va">Vbnew</span>,</span>
