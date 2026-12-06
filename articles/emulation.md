@@ -95,10 +95,17 @@ Ny <- 10
 ```
 
 In this example, `Nx = 10` and `Ny = 10`, so each PDE field has
-`Nx * Ny = 100` spatial locations. Test trajectories supply the lagged
-AR design rows in this conditional validation example. The calibration
-vignette instead predicts those rows with an offline GP, requiring no
-test PDE trajectory at inference time.
+`Nx * Ny = 100` spatial locations. Each field is a grid of `Ny` rows and
+`Nx` columns stored column by column (see “Grid layout” in
+[`?emulator_learn`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md)).
+[`gen_pde()`](https://xiangchen-stat.github.io/spDBL/reference/gen_pde.md)
+stores its first index fastest instead, so on a rectangular grid its
+`Nx` is
+[`emulator_learn()`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md)’s
+`Ny`; on this square grid the two agree. Test trajectories supply the
+lagged AR design rows in this conditional validation example. The
+calibration vignette instead predicts those rows with an offline GP,
+requiring no test PDE trajectory at inference time.
 
 ## 2. Introduce the learning and prediction wrappers
 

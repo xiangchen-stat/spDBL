@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>The GP and probability model behind calibration</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/vignettes/calibration-details.Rmd" class="external-link"><code>vignettes/calibration-details.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/vignettes/calibration-details.Rmd" class="external-link"><code>vignettes/calibration-details.Rmd</code></a></small>
       <div class="d-none name"><code>calibration-details.Rmd</code></div>
     </div>
 
@@ -393,13 +393,14 @@ the discrepancy at a new site borrows from the observed sites only as
 much as <code>U</code> allows.</p>
 <p><code>calibration_predict(fit, coords = ..., discrepancy_kernel = ...)</code>
 predicts at points off the grid, given in grid coordinates (cell centres
-at the integer row and column indices). The emulator defines no field
-between its grid sites: its coefficients are shared by the sites of a
-block and evolve across blocks, so there is no coefficient at an
-off-grid point to impute. The field at a point is therefore that of the
-cell containing it (<code>field = "cell"</code>, exact for simulators
-whose outputs are cell averages, such as <code><a href="../reference/gen_pde.html">gen_pde()</a></code>) or the
-bilinear interpolation of the four surrounding cell centres
+at the integer row and column indices, row first, in the layout of
+<code><a href="../reference/emulator_learn.html">emulator_learn()</a></code>). The emulator defines no field between
+its grid sites: its coefficients are shared by the sites of a block and
+evolve across blocks, so there is no coefficient at an off-grid point to
+impute. The field at a point is therefore that of the cell containing it
+(<code>field = "cell"</code>, exact for simulators whose outputs are
+cell averages, such as <code><a href="../reference/gen_pde.html">gen_pde()</a></code>) or the bilinear
+interpolation of the four surrounding cell centres
 (<code>field = "bilinear"</code>, which assumes the field is smooth
 within a cell), drawn with the grid sites’ joint distribution given the
 observed sites. The difference from the true field at the point is left

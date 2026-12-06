@@ -57,8 +57,10 @@ calibration_predict(
 - coords:
 
   Optional two-column matrix of points to predict at, in the grid's
-  coordinates: the units of the grid's row and column indices, with cell
-  centres at integers (as `grid` in
+  coordinates: the grid row (1 to `Ny`) in the first column and the grid
+  column (1 to `Nx`) in the second, in the layout of
+  [`emulator_learn()`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md),
+  with cell centres at integers (as `grid` in
   [dt_calibration](https://xiangchen-stat.github.io/spDBL/reference/dt_calibration.md)).
   Each point must lie inside the grid's cells. Give `sites` or `coords`,
   not both.

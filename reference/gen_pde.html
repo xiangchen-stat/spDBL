@@ -11,7 +11,7 @@ values of the infected compartment."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ values of the infected compartment."><meta property="og:image" content="https://
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Simulate a spatially extended SIR PDE model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/R/func_calibrate.R" class="external-link"><code>R/func_calibrate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/R/func_calibrate.R" class="external-link"><code>R/func_calibrate.R</code></a></small>
       <div class="d-none name"><code>gen_pde.Rd</code></div>
     </div>
 
@@ -67,11 +67,12 @@ transmission rate, recovery rate, and diffusion coefficients for S, I, R.</p></d
 
 
 <dt id="arg-nx">Nx<a class="anchor" aria-label="anchor" href="#arg-nx"></a></dt>
-<dd><p>Integer. Number of grid cells in the x-direction (rows).</p></dd>
+<dd><p>Integer. Number of grid cells in the x-direction, the rows of
+the simulated <code>Nx</code> by <code>Ny</code> matrix.</p></dd>
 
 
 <dt id="arg-ny">Ny<a class="anchor" aria-label="anchor" href="#arg-ny"></a></dt>
-<dd><p>Integer. Number of grid cells in the y-direction (columns).</p></dd>
+<dd><p>Integer. Number of grid cells in the y-direction, its columns.</p></dd>
 
 
 <dt id="arg-n">N<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -86,7 +87,14 @@ transmission rate, recovery rate, and diffusion coefficients for S, I, R.</p></d
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Numeric matrix of dimension <code>c(nT_ori, Nx * Ny)</code> containing
-\(\log(1 + I_t)\) for each time step and grid cell.</p>
+\(\log(1 + I_t)\) for each time step and grid cell. Each row is the
+<code>Nx</code> by <code>Ny</code> matrix stored column by column (x varies
+fastest): column <code>x + (y - 1) * Nx</code> is cell <code>(x, y)</code>, and
+<code>matrix(res[t, ], Nx, Ny)</code> is the field at time <code>t</code>.
+<code><a href="emulator_learn.html">emulator_learn</a></code> and the plotting functions take the other
+layout (their <code>Ny</code> index varies fastest), so give them this
+function's <code>Nx</code> as <code>Ny</code> and its <code>Ny</code> as <code>Nx</code>; on
+square grids the two layouts are the same.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

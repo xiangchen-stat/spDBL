@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>PDE Emulation with FFBS</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/vignettes/emulation.Rmd" class="external-link"><code>vignettes/emulation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/vignettes/emulation.Rmd" class="external-link"><code>vignettes/emulation.Rmd</code></a></small>
       <div class="d-none name"><code>emulation.Rmd</code></div>
     </div>
 
@@ -173,11 +173,16 @@ correspond to spatial grid locations.</p>
 <span><span class="va">Nx</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
 <span><span class="va">Ny</span> <span class="op">&lt;-</span> <span class="fl">10</span></span></code></pre></div>
 <p>In this example, <code>Nx = 10</code> and <code>Ny = 10</code>, so
-each PDE field has <code>Nx * Ny = 100</code> spatial locations. Test
-trajectories supply the lagged AR design rows in this conditional
-validation example. The calibration vignette instead predicts those rows
-with an offline GP, requiring no test PDE trajectory at inference
-time.</p>
+each PDE field has <code>Nx * Ny = 100</code> spatial locations. Each
+field is a grid of <code>Ny</code> rows and <code>Nx</code> columns
+stored column by column (see “Grid layout” in
+<code><a href="../reference/emulator_learn.html">?emulator_learn</a></code>). <code><a href="../reference/gen_pde.html">gen_pde()</a></code> stores its first
+index fastest instead, so on a rectangular grid its <code>Nx</code> is
+<code><a href="../reference/emulator_learn.html">emulator_learn()</a></code>’s <code>Ny</code>; on this square grid the
+two agree. Test trajectories supply the lagged AR design rows in this
+conditional validation example. The calibration vignette instead
+predicts those rows with an offline GP, requiring no test PDE trajectory
+at inference time.</p>
 </div>
 <div class="section level2">
 <h2 id="introduce-the-learning-and-prediction-wrappers">2. Introduce the learning and prediction wrappers<a class="anchor" aria-label="anchor" href="#introduce-the-learning-and-prediction-wrappers"></a>

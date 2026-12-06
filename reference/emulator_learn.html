@@ -13,7 +13,7 @@ be passed to calibration_prepare()."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@ be passed to calibration_prepare()."><meta property="og:image" content="https://
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Fit an FFBS-based dynamic emulator</h1>
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/R/func_wrapper.R" class="external-link"><code>R/func_wrapper.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/R/func_wrapper.R" class="external-link"><code>R/func_wrapper.R</code></a></small>
       <div class="d-none name"><code>emulator_learn.Rd</code></div>
     </div>
 
@@ -91,11 +91,13 @@ be passed to <code><a href="calibration_prepare.html">calibration_prepare()</a><
 
 <dt id="arg-dt-pde-train">dt_pde_train<a class="anchor" aria-label="anchor" href="#arg-dt-pde-train"></a></dt>
 <dd><p>Time-indexed list of training response matrices, with
-simulator runs in rows and original-grid locations in columns.</p></dd>
+simulator runs in rows and grid locations in columns. Each row is a field
+on a grid of <code>Ny</code> rows and <code>Nx</code> columns stored column by column, so that
+<code>matrix(field, Ny, Nx)</code> is the grid (see Grid layout).</p></dd>
 
 
 <dt id="arg-nx-ny">Nx, Ny<a class="anchor" aria-label="anchor" href="#arg-nx-ny"></a></dt>
-<dd><p>Positive integer grid dimensions.</p></dd>
+<dd><p>Number of grid columns (<code>Nx</code>) and rows (<code>Ny</code>).</p></dd>
 
 
 <dt id="arg-f-ls-train">F_ls_train<a class="anchor" aria-label="anchor" href="#arg-f-ls-train"></a></dt>
@@ -119,7 +121,8 @@ simulator runs in rows and original-grid locations in columns.</p></dd>
 
 
 <dt id="arg-episode-window">episode_window<a class="anchor" aria-label="anchor" href="#arg-episode-window"></a></dt>
-<dd><p>Number of spatial strips per block; must divide Nx.</p></dd>
+<dd><p>Number of grid columns per spatial block, each of
+<code>Ny</code> locations; must divide <code>Nx</code>.</p></dd>
 
 
 <dt id="arg-gp-tune">gp_tune<a class="anchor" aria-label="anchor" href="#arg-gp-tune"></a></dt>
@@ -171,6 +174,25 @@ instead of its draws, so it pays off once an episode's draws exceed that.</p></d
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class spDBL_emulator, retaining para_ffbs,
 res_ffbs, and a complete setup list for prediction and calibration.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="grid-layout">Grid layout<a class="anchor" aria-label="anchor" href="#grid-layout"></a></h2>
+
+
+<p>Location <code>k</code> of a field is in grid row <code>(k - 1) %% Ny + 1</code> and grid column
+<code>(k - 1) %/% Ny + 1</code>: the row index varies fastest. Spatial blocks are
+<code>episode_window</code> whole columns, and the block correlation, the field
+coordinates used by calibration and the grid coordinates of
+<code><a href="calibration_predict.html">calibration_predict()</a></code> all follow this layout.</p>
+<p><code><a href="gen_pde.html">gen_pde()</a></code> and <code><a href="https://rdrr.io/pkg/deSolve/man/ode.2D.html" class="external-link">deSolve::ode.2D()</a></code> store a field the other way round,
+with their first grid index varying fastest: <code>gen_pde(Nx = a, Ny = b)</code>
+returns fields with <code>a</code> locations per column. Pass its output as
+<code>emulator_learn(..., Nx = b, Ny = a)</code>. On square grids the two layouts
+coincide. On rectangular grids at least three locations wide,
+<code>emulator_learn()</code> warns when the fields look stored the other way round.
+The check compares how smooth the fields are under each layout; it can
+miss near-square or narrow grids, so it does not replace getting the
+layout right.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

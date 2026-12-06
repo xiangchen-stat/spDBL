@@ -41,11 +41,13 @@ emulator_learn(
 - dt_pde_train:
 
   Time-indexed list of training response matrices, with simulator runs
-  in rows and original-grid locations in columns.
+  in rows and grid locations in columns. Each row is a field on a grid
+  of `Ny` rows and `Nx` columns stored column by column, so that
+  `matrix(field, Ny, Nx)` is the grid (see Grid layout).
 
 - Nx, Ny:
 
-  Positive integer grid dimensions.
+  Number of grid columns (`Nx`) and rows (`Ny`).
 
 - F_ls_train:
 
@@ -69,7 +71,8 @@ emulator_learn(
 
 - episode_window:
 
-  Number of spatial strips per block; must divide Nx.
+  Number of grid columns per spatial block, each of `Ny` locations; must
+  divide `Nx`.
 
 - gp_tune:
 
@@ -121,6 +124,26 @@ emulator_learn(
 
 An object of class spDBL_emulator, retaining para_ffbs, res_ffbs, and a
 complete setup list for prediction and calibration.
+
+## Grid layout
+
+Location `k` of a field is in grid row `(k - 1) %% Ny + 1` and grid
+column `(k - 1) %/% Ny + 1`: the row index varies fastest. Spatial
+blocks are `episode_window` whole columns, and the block correlation,
+the field coordinates used by calibration and the grid coordinates of
+[`calibration_predict()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_predict.md)
+all follow this layout.
+
+[`gen_pde()`](https://xiangchen-stat.github.io/spDBL/reference/gen_pde.md)
+and [`deSolve::ode.2D()`](https://rdrr.io/pkg/deSolve/man/ode.2D.html)
+store a field the other way round, with their first grid index varying
+fastest: `gen_pde(Nx = a, Ny = b)` returns fields with `a` locations per
+column. Pass its output as `emulator_learn(..., Nx = b, Ny = a)`. On
+square grids the two layouts coincide. On rectangular grids at least
+three locations wide, `emulator_learn()` warns when the fields look
+stored the other way round. The check compares how smooth the fields are
+under each layout; it can miss near-square or narrow grids, so it does
+not replace getting the layout right.
 
 ## See also
 

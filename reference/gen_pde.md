@@ -21,11 +21,12 @@ gen_pde(eta, Nx, Ny, N, nT_ori)
 
 - Nx:
 
-  Integer. Number of grid cells in the x-direction (rows).
+  Integer. Number of grid cells in the x-direction, the rows of the
+  simulated `Nx` by `Ny` matrix.
 
 - Ny:
 
-  Integer. Number of grid cells in the y-direction (columns).
+  Integer. Number of grid cells in the y-direction, its columns.
 
 - N:
 
@@ -39,7 +40,14 @@ gen_pde(eta, Nx, Ny, N, nT_ori)
 ## Value
 
 Numeric matrix of dimension `c(nT_ori, Nx * Ny)` containing \\\log(1 +
-I_t)\\ for each time step and grid cell.
+I_t)\\ for each time step and grid cell. Each row is the `Nx` by `Ny`
+matrix stored column by column (x varies fastest): column
+`x + (y - 1) * Nx` is cell `(x, y)`, and `matrix(res[t, ], Nx, Ny)` is
+the field at time `t`.
+[`emulator_learn`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md)
+and the plotting functions take the other layout (their `Ny` index
+varies fastest), so give them this function's `Nx` as `Ny` and its `Ny`
+as `Nx`; on square grids the two layouts are the same.
 
 ## See also
 

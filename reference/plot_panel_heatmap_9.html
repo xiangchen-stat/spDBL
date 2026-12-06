@@ -11,7 +11,7 @@ stamp in tstamp. Each panel shows the spatial field for a given input
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ stamp in tstamp. Each panel shows the spatial field for a given input
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Plot a 3-by-3 panel of heatmaps across selected time stamps</h1>
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/R/func_plot.R" class="external-link"><code>R/func_plot.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/R/func_plot.R" class="external-link"><code>R/func_plot.R</code></a></small>
       <div class="d-none name"><code>plot_panel_heatmap_9.Rd</code></div>
     </div>
 
@@ -75,7 +75,9 @@ stamp in <code>tstamp</code>. Each panel shows the spatial field for a given inp
 
 <dl><dt id="arg-dat">dat<a class="anchor" aria-label="anchor" href="#arg-dat"></a></dt>
 <dd><p>List of length \(\geq \max(\code{tstamp})\). Each element is a
-matrix of dimension <code>c(n_inputs, Nx * Ny)</code>.</p></dd>
+matrix of dimension <code>c(n_inputs, Nx * Ny)</code>, with locations in the
+layout of <code><a href="emulator_learn.html">emulator_learn</a></code> (an <code>Ny</code> by <code>Nx</code> grid
+stored column by column).</p></dd>
 
 
 <dt id="arg-input-num">input_num<a class="anchor" aria-label="anchor" href="#arg-input-num"></a></dt>
@@ -91,11 +93,11 @@ matrix of dimension <code>c(n_inputs, Nx * Ny)</code>.</p></dd>
 
 
 <dt id="arg-nx">Nx<a class="anchor" aria-label="anchor" href="#arg-nx"></a></dt>
-<dd><p>Integer. Number of grid points in the x-direction.</p></dd>
+<dd><p>Integer. Number of grid columns (the horizontal axis).</p></dd>
 
 
 <dt id="arg-ny">Ny<a class="anchor" aria-label="anchor" href="#arg-ny"></a></dt>
-<dd><p>Integer. Number of grid points in the y-direction.</p></dd>
+<dd><p>Integer. Number of grid rows (the vertical axis).</p></dd>
 
 
 <dt id="arg-nt">nT<a class="anchor" aria-label="anchor" href="#arg-nt"></a></dt>

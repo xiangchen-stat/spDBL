@@ -281,12 +281,13 @@ observed sites only as much as `U` allows.
 
 `calibration_predict(fit, coords = ..., discrepancy_kernel = ...)`
 predicts at points off the grid, given in grid coordinates (cell centres
-at the integer row and column indices). The emulator defines no field
-between its grid sites: its coefficients are shared by the sites of a
-block and evolve across blocks, so there is no coefficient at an
-off-grid point to impute. The field at a point is therefore that of the
-cell containing it (`field = "cell"`, exact for simulators whose outputs
-are cell averages, such as
+at the integer row and column indices, row first, in the layout of
+[`emulator_learn()`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md)).
+The emulator defines no field between its grid sites: its coefficients
+are shared by the sites of a block and evolve across blocks, so there is
+no coefficient at an off-grid point to impute. The field at a point is
+therefore that of the cell containing it (`field = "cell"`, exact for
+simulators whose outputs are cell averages, such as
 [`gen_pde()`](https://xiangchen-stat.github.io/spDBL/reference/gen_pde.md))
 or the bilinear interpolation of the four surrounding cell centres
 (`field = "bilinear"`, which assumes the field is smooth within a cell),

@@ -27,7 +27,9 @@ plot_panel_heatmap_9(
 - dat:
 
   List of length \\\geq \max(\code{tstamp})\\. Each element is a matrix
-  of dimension `c(n_inputs, Nx * Ny)`.
+  of dimension `c(n_inputs, Nx * Ny)`, with locations in the layout of
+  [`emulator_learn`](https://xiangchen-stat.github.io/spDBL/reference/emulator_learn.md)
+  (an `Ny` by `Nx` grid stored column by column).
 
 - input_num:
 
@@ -43,11 +45,11 @@ plot_panel_heatmap_9(
 
 - Nx:
 
-  Integer. Number of grid points in the x-direction.
+  Integer. Number of grid columns (the horizontal axis).
 
 - Ny:
 
-  Integer. Number of grid points in the y-direction.
+  Integer. Number of grid rows (the vertical axis).
 
 - nT:
 

@@ -17,7 +17,7 @@ observation times. It does not forecast new times."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">spDBL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@ observation times. It does not forecast new times."><meta property="og:image" co
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Recover fields at the observed sites and predict them at new locations</h1>
-      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/JMLR-MLOSS/R/calibration_fit.R" class="external-link"><code>R/calibration_fit.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/xiangchen-stat/spDBL/blob/main/R/calibration_fit.R" class="external-link"><code>R/calibration_fit.R</code></a></small>
       <div class="d-none name"><code>calibration_predict.Rd</code></div>
     </div>
 
@@ -108,9 +108,11 @@ the identity, match those of <code><a href="calibration_fit.html">calibration_fi
 
 <dt id="arg-coords">coords<a class="anchor" aria-label="anchor" href="#arg-coords"></a></dt>
 <dd><p>Optional two-column matrix of points to predict at, in the
-grid's coordinates: the units of the grid's row and column indices, with
-cell centres at integers (as <code>grid</code> in <a href="dt_calibration.html">dt_calibration</a>). Each point must
-lie inside the grid's cells. Give <code>sites</code> or <code>coords</code>, not both.</p></dd>
+grid's coordinates: the grid row (1 to <code>Ny</code>) in the first column and the
+grid column (1 to <code>Nx</code>) in the second, in the layout of
+<code><a href="emulator_learn.html">emulator_learn()</a></code>, with cell centres at integers (as <code>grid</code> in
+<a href="dt_calibration.html">dt_calibration</a>). Each point must lie inside the grid's cells. Give
+<code>sites</code> or <code>coords</code>, not both.</p></dd>
 
 
 <dt id="arg-discrepancy-kernel">discrepancy_kernel<a class="anchor" aria-label="anchor" href="#arg-discrepancy-kernel"></a></dt>
