@@ -108,14 +108,17 @@ prepare_data <- function(file_para, file_data, prop_train = 0.8){
 #'
 #' @param pde_para_train Finite numeric matrix of training parameter inputs.
 #' @param dt_pde_train Time-indexed list of training response matrices, with
-#'   simulator runs in rows and original-grid locations in columns.
-#' @param Nx,Ny Positive integer grid dimensions.
+#'   simulator runs in rows and grid locations in columns. Each row is a field
+#'   on a grid of `Ny` rows and `Nx` columns stored column by column, so that
+#'   `matrix(field, Ny, Nx)` is the grid (see Grid layout).
+#' @param Nx,Ny Number of grid columns (`Nx`) and rows (`Ny`).
 #' @param F_ls_train "default" or a list of episode design matrices.
 #' @param F_ls_test Unused compatibility argument.
 #' @param N_people Population scale recorded in the emulator metadata.
 #' @param nsam Positive integer number of posterior coefficient draws.
 #' @param AR_choice Autoregressive order, 1 or 2.
-#' @param episode_window Number of spatial strips per block; must divide Nx.
+#' @param episode_window Number of grid columns per spatial block, each of
+#'   `Ny` locations; must divide `Nx`.
 #' @param gp_tune Positive range tuning factor.
 #' @param gp_sigma2,gp_tau2 Positive input/spatial kernel amplitude and nugget.
 #' @param covariance "iw" (default) or "sigma2R".
@@ -139,6 +142,22 @@ prepare_data <- function(file_para, file_data, prop_train = 0.8){
 #'   "joint" uses backward conditionals to preserve dependence across episodes.
 #' @return An object of class spDBL_emulator, retaining para_ffbs,
 #'   res_ffbs, and a complete setup list for prediction and calibration.
+#' @section Grid layout:
+#' Location `k` of a field is in grid row `(k - 1) %% Ny + 1` and grid column
+#' `(k - 1) %/% Ny + 1`: the row index varies fastest. Spatial blocks are
+#' `episode_window` whole columns, and the block correlation, the field
+#' coordinates used by calibration and the grid coordinates of
+#' [calibration_predict()] all follow this layout.
+#'
+#' [gen_pde()] and `deSolve::ode.2D()` store a field the other way round,
+#' with their first grid index varying fastest: `gen_pde(Nx = a, Ny = b)`
+#' returns fields with `a` locations per column. Pass its output as
+#' `emulator_learn(..., Nx = b, Ny = a)`. On square grids the two layouts
+#' coincide. On rectangular grids at least three locations wide,
+#' `emulator_learn()` warns when the fields look stored the other way round.
+#' The check compares how smooth the fields are under each layout; it can
+#' miss near-square or narrow grids, so it does not replace getting the
+#' layout right.
 #' @seealso [emulator_predict()], [calibration_prepare()]
 #' @examples
 #' data("dt_emulation")
@@ -177,6 +196,7 @@ emulator_learn <- function(pde_para_train, dt_pde_train, Nx, Ny,
         is.matrix(y) && identical(dim(y), c(n_train, S)) &&
           all(is.finite(y)), logical(1))))
     stop("Training inputs and time-indexed response matrices have incompatible dimensions")
+  .warn_site_order(dt_pde_train, Nx, Ny)
   C <- as.integer(Ny * episode_window)
   B <- as.integer(S / C)
   ind_sp <- data.frame(row = rep(seq_len(Ny), times = Nx),

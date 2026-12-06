@@ -1,5 +1,23 @@
 # spDBL 1.2.1
 
+## Grid layout on rectangular grids
+
+* The order of the locations in a field is now documented ("Grid layout" in
+  `?emulator_learn`): `emulator_learn()`, calibration, `calibration_predict()`
+  coordinates and the plotting functions take each field as a grid of `Ny`
+  rows and `Nx` columns stored column by column (row index fastest).
+  `gen_pde()` stores its fields the other way round (its first index, x,
+  fastest), so its output on a rectangular `Nx` by `Ny` grid must be passed
+  as `emulator_learn(..., Nx = Ny, Ny = Nx)`; passed unswapped, the spatial
+  blocks wrapped across grid columns and the block correlation and
+  coordinates were wrong. On square grids the two layouts coincide, so no
+  result on a square grid, including every one in the package's examples,
+  vignettes and benchmarks, is affected.
+* `emulator_learn()` warns when the fields on a rectangular grid (at least
+  three locations wide) look stored the other way round. The check compares
+  how smooth the fields are under each layout; it raised no false alarm on
+  correctly stored test fields but can miss near-square or narrow grids.
+
 ## Fewer dependencies
 
 * spDBL now imports only Rcpp and packages that ship with R. readr,

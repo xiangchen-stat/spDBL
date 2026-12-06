@@ -98,12 +98,14 @@ quick_save <- function(filename, path_fig, plot){
 #' (row) index and time step.
 #'
 #' @param dat List of length \eqn{\geq \max(\code{tstamp})}. Each element is a
-#'   matrix of dimension \code{c(n_inputs, Nx * Ny)}.
+#'   matrix of dimension \code{c(n_inputs, Nx * Ny)}, with locations in the
+#'   layout of \code{\link{emulator_learn}} (an \code{Ny} by \code{Nx} grid
+#'   stored column by column).
 #' @param input_num Integer. Row index within each time-step matrix to plot.
 #' @param tstamp Integer vector of length 9. Time step indices to display.
 #' @param max_y Numeric scalar. Upper limit of the colour scale.
-#' @param Nx Integer. Number of grid points in the x-direction.
-#' @param Ny Integer. Number of grid points in the y-direction.
+#' @param Nx Integer. Number of grid columns (the horizontal axis).
+#' @param Ny Integer. Number of grid rows (the vertical axis).
 #' @param nT Integer. Total number of time steps in \code{dat}.
 #' @param filename Character. Base name for the saved PNG (used when
 #'   \code{savei = TRUE}). Defaults to \code{"plot_panel"}.

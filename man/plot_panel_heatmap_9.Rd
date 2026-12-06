@@ -20,7 +20,9 @@ plot_panel_heatmap_9(
 }
 \arguments{
 \item{dat}{List of length \eqn{\geq \max(\code{tstamp})}. Each element is a
-matrix of dimension \code{c(n_inputs, Nx * Ny)}.}
+matrix of dimension \code{c(n_inputs, Nx * Ny)}, with locations in the
+layout of \code{\link{emulator_learn}} (an \code{Ny} by \code{Nx} grid
+stored column by column).}
 
 \item{input_num}{Integer. Row index within each time-step matrix to plot.}
 
@@ -28,9 +30,9 @@ matrix of dimension \code{c(n_inputs, Nx * Ny)}.}
 
 \item{max_y}{Numeric scalar. Upper limit of the colour scale.}
 
-\item{Nx}{Integer. Number of grid points in the x-direction.}
+\item{Nx}{Integer. Number of grid columns (the horizontal axis).}
 
-\item{Ny}{Integer. Number of grid points in the y-direction.}
+\item{Ny}{Integer. Number of grid rows (the vertical axis).}
 
 \item{nT}{Integer. Total number of time steps in \code{dat}.}
 
