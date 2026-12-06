@@ -6,6 +6,8 @@
 #   integration tests (they are skipped in R-CMD-check and on CRAN).
 # * The coverage total and per-file table go to the job summary.
 # * The Codecov upload runs only when the CODECOV_TOKEN secret is set.
+# * RcppEigen is held at 0.3.4.0.2 (see the step below) until StanHeaders
+#   supports RcppEigen 0.5.
 on:
   push:
     branches: [main, master]
@@ -36,6 +38,20 @@ jobs:
           # BH supplies the Boost headers rstan needs to compile the Stan models.
           extra-packages: any::covr, any::xml2, any::rstan, any::BH
           needs: coverage
+
+      # RcppEigen 0.5.0.1 (CRAN, 2026-12-03) stops rstan from compiling Stan
+      # models (the error is in StanHeaders' dense_e_metric.hpp), which fails
+      # the Stan tests. Until StanHeaders supports it, they run against the
+      # previous RcppEigen; spDBL is compiled against it too. R-CMD-check
+      # keeps the current RcppEigen, so spDBL's own C++ is still checked
+      # against it. Remove this step once rstan compiles with RcppEigen 0.5.
+      - name: Use RcppEigen 0.3.4.0.2 for rstan
+        run: |
+          install.packages(
+            "https://cran.r-project.org/src/contrib/Archive/RcppEigen/RcppEigen_0.3.4.0.2.tar.gz",
+            repos = NULL, type = "source")
+          cat("RcppEigen", as.character(packageVersion("RcppEigen")), "\n")
+        shell: Rscript {0}
 
       - name: Test coverage
         run: |
