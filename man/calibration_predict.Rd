@@ -34,9 +34,11 @@ the starting discrepancy at \code{sites} or \code{coords}. The defaults, zero an
 the identity, match those of \code{\link[=calibration_fit]{calibration_fit()}}.}
 
 \item{coords}{Optional two-column matrix of points to predict at, in the
-grid's coordinates: the units of the grid's row and column indices, with
-cell centres at integers (as \code{grid} in \link{dt_calibration}). Each point must
-lie inside the grid's cells. Give \code{sites} or \code{coords}, not both.}
+grid's coordinates: the grid row (1 to \code{Ny}) in the first column and the
+grid column (1 to \code{Nx}) in the second, in the layout of
+\code{\link[=emulator_learn]{emulator_learn()}}, with cell centres at integers (as \code{grid} in
+\link{dt_calibration}). Each point must lie inside the grid's cells. Give
+\code{sites} or \code{coords}, not both.}
 
 \item{discrepancy_kernel}{With \code{coords}: the discrepancy covariance
 function, called as \code{discrepancy_kernel(a, b)} with two coordinate

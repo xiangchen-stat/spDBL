@@ -10,9 +10,10 @@ gen_pde(eta, Nx, Ny, N, nT_ori)
 \item{eta}{Numeric vector of length 5. PDE parameters:
 transmission rate, recovery rate, and diffusion coefficients for S, I, R.}
 
-\item{Nx}{Integer. Number of grid cells in the x-direction (rows).}
+\item{Nx}{Integer. Number of grid cells in the x-direction, the rows of
+the simulated \code{Nx} by \code{Ny} matrix.}
 
-\item{Ny}{Integer. Number of grid cells in the y-direction (columns).}
+\item{Ny}{Integer. Number of grid cells in the y-direction, its columns.}
 
 \item{N}{Numeric. Total population size.}
 
@@ -21,7 +22,14 @@ transmission rate, recovery rate, and diffusion coefficients for S, I, R.}
 }
 \value{
 Numeric matrix of dimension \code{c(nT_ori, Nx * Ny)} containing
-\eqn{\log(1 + I_t)} for each time step and grid cell.
+\eqn{\log(1 + I_t)} for each time step and grid cell. Each row is the
+\code{Nx} by \code{Ny} matrix stored column by column (x varies
+fastest): column \code{x + (y - 1) * Nx} is cell \code{(x, y)}, and
+\code{matrix(res[t, ], Nx, Ny)} is the field at time \code{t}.
+\code{\link{emulator_learn}} and the plotting functions take the other
+layout (their \code{Ny} index varies fastest), so give them this
+function's \code{Nx} as \code{Ny} and its \code{Ny} as \code{Nx}; on
+square grids the two layouts are the same.
 }
 \description{
 Numerically integrates the spatial SIR ODE (\code{\link{SIR}}) on a

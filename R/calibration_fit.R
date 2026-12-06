@@ -258,9 +258,11 @@ calibration_fit <- function(object, z, U, locations = seq_len(object$S),
 #'   the starting discrepancy at `sites` or `coords`. The defaults, zero and
 #'   the identity, match those of [calibration_fit()].
 #' @param coords Optional two-column matrix of points to predict at, in the
-#'   grid's coordinates: the units of the grid's row and column indices, with
-#'   cell centres at integers (as `grid` in [dt_calibration]). Each point must
-#'   lie inside the grid's cells. Give `sites` or `coords`, not both.
+#'   grid's coordinates: the grid row (1 to `Ny`) in the first column and the
+#'   grid column (1 to `Nx`) in the second, in the layout of
+#'   [emulator_learn()], with cell centres at integers (as `grid` in
+#'   [dt_calibration]). Each point must lie inside the grid's cells. Give
+#'   `sites` or `coords`, not both.
 #' @param discrepancy_kernel With `coords`: the discrepancy covariance
 #'   function, called as `discrepancy_kernel(a, b)` with two coordinate
 #'   matrices and returning the `nrow(a)` by `nrow(b)` matrix of its values.

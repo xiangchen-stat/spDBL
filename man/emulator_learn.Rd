@@ -31,9 +31,11 @@ emulator_learn(
 \item{pde_para_train}{Finite numeric matrix of training parameter inputs.}
 
 \item{dt_pde_train}{Time-indexed list of training response matrices, with
-simulator runs in rows and original-grid locations in columns.}
+simulator runs in rows and grid locations in columns. Each row is a field
+on a grid of \code{Ny} rows and \code{Nx} columns stored column by column, so that
+\code{matrix(field, Ny, Nx)} is the grid (see Grid layout).}
 
-\item{Nx, Ny}{Positive integer grid dimensions.}
+\item{Nx, Ny}{Number of grid columns (\code{Nx}) and rows (\code{Ny}).}
 
 \item{F_ls_train}{"default" or a list of episode design matrices.}
 
@@ -45,7 +47,8 @@ simulator runs in rows and original-grid locations in columns.}
 
 \item{AR_choice}{Autoregressive order, 1 or 2.}
 
-\item{episode_window}{Number of spatial strips per block; must divide Nx.}
+\item{episode_window}{Number of grid columns per spatial block, each of
+\code{Ny} locations; must divide \code{Nx}.}
 
 \item{gp_tune}{Positive range tuning factor.}
 
@@ -86,6 +89,25 @@ inverse-Wishart model is retained for compatibility. Use
 covariance = "sigma2R" for scalar-variance coefficient samples that can
 be passed to \code{\link[=calibration_prepare]{calibration_prepare()}}.
 }
+\section{Grid layout}{
+
+Location \code{k} of a field is in grid row \code{(k - 1) \%\% Ny + 1} and grid column
+\code{(k - 1) \%/\% Ny + 1}: the row index varies fastest. Spatial blocks are
+\code{episode_window} whole columns, and the block correlation, the field
+coordinates used by calibration and the grid coordinates of
+\code{\link[=calibration_predict]{calibration_predict()}} all follow this layout.
+
+\code{\link[=gen_pde]{gen_pde()}} and \code{deSolve::ode.2D()} store a field the other way round,
+with their first grid index varying fastest: \code{gen_pde(Nx = a, Ny = b)}
+returns fields with \code{a} locations per column. Pass its output as
+\code{emulator_learn(..., Nx = b, Ny = a)}. On square grids the two layouts
+coincide. On rectangular grids at least three locations wide,
+\code{emulator_learn()} warns when the fields look stored the other way round.
+The check compares how smooth the fields are under each layout; it can
+miss near-square or narrow grids, so it does not replace getting the
+layout right.
+}
+
 \examples{
 data("dt_emulation")
 d <- dt_emulation
