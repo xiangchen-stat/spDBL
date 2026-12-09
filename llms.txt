@@ -71,6 +71,19 @@ package compilation. See the [RStan Getting Started
 guide](https://github.com/stan-dev/rstan/wiki/RStan-Getting-Started) if
 compilation fails.
 
+**Known issue (December 2026).** RcppEigen 0.5.0.1, released on CRAN on
+3 December 2026, stops rstan from compiling Stan models (seen on Linux),
+so
+[`calibration_fit()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_fit.md)
+fails with a C++ compilation error. Until StanHeaders supports it,
+install the previous RcppEigen and restart R:
+
+``` r
+
+install.packages("remotes")
+remotes::install_version("RcppEigen", "0.3.4.0.2")
+```
+
 ## Quick example
 
 Fit a dynamic emulator to 40 runs of a spatial SIR simulator on a 10 ×
