@@ -380,6 +380,8 @@ uses RStan (suggested package).
 - [`calibration_validate()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_validate.md)
   : Validate offline calibration predictions against held-out
   simulations
+- [`emulator_simulate()`](https://xiangchen-stat.github.io/spDBL/reference/emulator_simulate.md)
+  : Simulate fields from a prepared emulator at new inputs
 - [`calibration_fit()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_fit.md)
   : Fit modular calibration conditional on emulator posterior draws
 - [`calibration_predict()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_predict.md)

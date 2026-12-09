@@ -1,5 +1,24 @@
 # Changelog
 
+## spDBL (development version)
+
+### Simulating fields from the emulator
+
+- New
+  [`emulator_simulate()`](https://xiangchen-stat.github.io/spDBL/reference/emulator_simulate.md)
+  draws simulator-like output fields at untried inputs from a prepared
+  emulator’s posterior predictive, without running the simulator. Each
+  field uses one emulator posterior draw, so fields drawn with random
+  draws integrate over the emulator’s uncertainty.
+  `method = "independent"` draws each time from the Gaussian of the
+  calibration likelihood (design rows from the offline design GP, with
+  its predictive variance), independently across times.
+  `method = "rollout"` builds the autoregressive design rows from the
+  field’s own earlier times, as the simulator does, so the fields are
+  temporally dependent. Intended for training amortized inference
+  (Banerjee et al. 2025, Section 8) and for checking the emulator’s
+  joint predictive against held-out runs.
+
 ## spDBL 1.2.1
 
 ### Grid layout on rectangular grids

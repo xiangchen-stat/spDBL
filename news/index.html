@@ -42,6 +42,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="spdbl-development-version">spDBL (development version)<a class="anchor" aria-label="anchor" href="#spdbl-development-version"></a></h2>
+<div class="section level3">
+<h3 id="simulating-fields-from-the-emulator-development-version">Simulating fields from the emulator<a class="anchor" aria-label="anchor" href="#simulating-fields-from-the-emulator-development-version"></a></h3>
+<ul><li>New <code><a href="../reference/emulator_simulate.html">emulator_simulate()</a></code> draws simulator-like output fields at untried inputs from a prepared emulator’s posterior predictive, without running the simulator. Each field uses one emulator posterior draw, so fields drawn with random draws integrate over the emulator’s uncertainty. <code>method = "independent"</code> draws each time from the Gaussian of the calibration likelihood (design rows from the offline design GP, with its predictive variance), independently across times. <code>method = "rollout"</code> builds the autoregressive design rows from the field’s own earlier times, as the simulator does, so the fields are temporally dependent. Intended for training amortized inference (Banerjee et al. 2025, Section 8) and for checking the emulator’s joint predictive against held-out runs.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.1" id="spdbl-121">spDBL 1.2.1<a class="anchor" aria-label="anchor" href="#spdbl-121"></a></h2>
 <div class="section level3">
 <h3 id="grid-layout-on-rectangular-grids-1-2-1">Grid layout on rectangular grids<a class="anchor" aria-label="anchor" href="#grid-layout-on-rectangular-grids-1-2-1"></a></h3>
