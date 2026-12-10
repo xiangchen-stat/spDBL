@@ -42,9 +42,11 @@ jobs:
       # RcppEigen 0.5.0.1 (CRAN, 2026-12-03) stops rstan from compiling Stan
       # models (the error is in StanHeaders' dense_e_metric.hpp), which fails
       # the Stan tests. Until StanHeaders supports it, they run against the
-      # previous RcppEigen; spDBL is compiled against it too. R-CMD-check
-      # keeps the current RcppEigen, so spDBL's own C++ is still checked
-      # against it. Remove this step once rstan compiles with RcppEigen 0.5.
+      # previous RcppEigen, so they cover the O1 programs that calibration_fit()
+      # uses wherever they compile (its fallback without O1 is tested with a
+      # mocked rstan). R-CMD-check keeps the current RcppEigen, so spDBL's own
+      # C++ is still checked against it. Remove this step once rstan compiles
+      # spDBL's O1 programs with RcppEigen 0.5.
       - name: Use RcppEigen 0.3.4.0.2 for rstan
         run: |
           install.packages(
