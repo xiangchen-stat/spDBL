@@ -1,8 +1,6 @@
 ## Submission
 
-Update of spDBL from 1.2.0 to 1.3.0, at least two months after 1.2.0
-(published 2026-11-16), as announced with that submission. Main changes
-(details in NEWS.md):
+Update of spDBL from 1.2.0 to 1.3.0. Main changes (details in NEWS.md):
 
 * New features: `emulator_simulate()` draws simulator-like output fields at
   untried inputs from the emulator's posterior predictive, and
