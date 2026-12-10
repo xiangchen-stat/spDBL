@@ -195,6 +195,21 @@ the midpoint of the bounds is close to the true value, as in
 depend on the start. Missing observations and new time/grid locations
 are not supported in this initial interface.
 
+## Compiling the Stan programs
+
+The Stan programs are compiled on first use with stanc's O1
+optimisations (about 10% faster gradients) and cached in `cache_dir`.
+With RcppEigen 0.5 and StanHeaders 2.39.1.1, the C++ that O1 generates
+for these programs does not compile on x86-64 computers with AVX, which
+covers most Linux servers and Intel or AMD computers
+(stan-dev/rstan#1204). `calibration_fit()` then compiles them without
+O1, with a message, and caches that model. It computes the same
+quantities, but the rounding differs, so its draws differ from O1 draws
+at rounding level, and its gradients are about 10% slower. To keep O1,
+and with it results identical to earlier runs, install RcppEigen
+0.3.4.0.2 (`remotes::install_version("RcppEigen", "0.3.4.0.2")`) and
+restart R; O1 is tried again whenever RcppEigen or StanHeaders changes.
+
 ## See also
 
 [`calibration_predict()`](https://xiangchen-stat.github.io/spDBL/reference/calibration_predict.md),
