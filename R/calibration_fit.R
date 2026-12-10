@@ -8,29 +8,71 @@
     stop("Install the suggested package 'rstan' to fit calibration models")
   filename <- if (marginal) "calibration_marginal.stan" else "calibration_offline.stan"
   path <- system.file("stan", filename, package = "spDBL", mustWork = TRUE)
-  key <- paste(unname(tools::md5sum(path)), getRversion(),
+  base <- paste(unname(tools::md5sum(path)), getRversion(),
     utils::packageVersion("rstan"), utils::packageVersion("StanHeaders"),
-    R.version$platform, "O1", sep = "-")
-  if (cache && exists(key, .spdbl_stan_cache, inherits = FALSE))
-    return(get(key, .spdbl_stan_cache, inherits = FALSE))
+    R.version$platform, sep = "-")
+  # Models compiled with stanc's O1 optimisations keep the cache key used
+  # since 1.2.0. A model compiled without them (see below) is cached under a
+  # key that also names the RcppEigen version, so that O1 is tried again
+  # whenever RcppEigen or StanHeaders changes.
+  keys <- c(O1 = paste(base, "O1", sep = "-"),
+            O0 = paste(base, utils::packageVersion("RcppEigen"), "O0", sep = "-"))
   if (is.null(cache_dir)) cache_dir <- tools::R_user_dir("spDBL", "cache")
-  cache_file <- file.path(cache_dir, paste0(key, ".rds"))
-  if (cache && file.exists(cache_file)) {
-    model <- tryCatch(readRDS(cache_file), error = function(e) NULL)
-    if (!is.null(model) && methods::is(model, "stanmodel")) {
-      assign(key, model, .spdbl_stan_cache)
+  if (cache) for (level in names(keys)) {
+    model <- .cal_cached_stan_model(keys[[level]], cache_dir)
+    if (!is.null(model)) {
+      if (level == "O0" && !exists(keys[[level]], .spdbl_stan_cache, inherits = FALSE))
+        message("Using ", filename, " compiled without stanc's O1 optimisations ",
+                "(compiling with them failed earlier; see ?calibration_fit).")
+      assign(keys[[level]], model, .spdbl_stan_cache)
       return(model)
     }
   }
-  # stanc's O1 optimisations: about 10% faster gradients, same results.
-  model <- rstan::stan_model(file = path, auto_write = FALSE, save_dso = TRUE,
-                             allow_optimizations = TRUE)
+  # stanc's O1 optimisations: about 10% faster gradients. With RcppEigen 0.5
+  # and StanHeaders 2.39.1.1 the C++ they generate for spDBL's programs does
+  # not compile on x86-64 with AVX (stan-dev/rstan#1204). The program is
+  # then compiled without them: it computes the same quantities, but the
+  # rounding differs, so the draws differ from O1 draws at that level.
+  level <- "O1"
+  model <- tryCatch(.cal_compile_stan_model(path, optimise = TRUE), error = function(e) e)
+  if (inherits(model, "error")) {
+    o1_error <- conditionMessage(model)
+    message("Compiling ", filename, " with stanc's O1 optimisations failed, so it ",
+            "is compiled without them: about 10% slower gradients, and draws that ",
+            "differ from O1 draws at rounding level. This happens with RcppEigen ",
+            "0.5 and StanHeaders 2.39.1.1; see ?calibration_fit.")
+    level <- "O0"
+    model <- tryCatch(.cal_compile_stan_model(path, optimise = FALSE), error = function(e)
+      stop("Compiling ", filename, " failed with and without stanc's O1 ",
+           "optimisations. Without them: ", conditionMessage(e),
+           "\nWith them: ", o1_error, call. = FALSE))
+  }
   if (cache) {
+    key <- keys[[level]]
     assign(key, model, .spdbl_stan_cache)
     if (dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE) || dir.exists(cache_dir))
-      tryCatch(saveRDS(model, cache_file), error = function(e)
+      tryCatch(saveRDS(model, file.path(cache_dir, paste0(key, ".rds"))), error = function(e)
         warning("Could not persist the Stan cache: ", conditionMessage(e)))
   }
+  model
+}
+
+# A compiled model from the session cache or the cache directory, or NULL.
+.cal_cached_stan_model <- function(key, cache_dir) {
+  if (exists(key, .spdbl_stan_cache, inherits = FALSE))
+    return(get(key, .spdbl_stan_cache, inherits = FALSE))
+  cache_file <- file.path(cache_dir, paste0(key, ".rds"))
+  if (!file.exists(cache_file)) return(NULL)
+  model <- tryCatch(readRDS(cache_file), error = function(e) NULL)
+  if (!is.null(model) && methods::is(model, "stanmodel")) model else NULL
+}
+
+# rstan prints the whole generated C++ source when a compilation fails; that
+# output is dropped (the error message keeps the compiler's last lines).
+.cal_compile_stan_model <- function(path, optimise) {
+  model <- NULL
+  utils::capture.output(model <- rstan::stan_model(file = path, auto_write = FALSE,
+    save_dso = TRUE, allow_optimizations = optimise))
   model
 }
 
@@ -133,6 +175,19 @@
 #'   midpoint of the bounds is close to the true value, as in `dt_calibration`,
 #'   use `init = "random"` to check that results do not depend on the start. Missing observations and new time/grid
 #'   locations are not supported in this initial interface.
+#' @section Compiling the Stan programs:
+#' The Stan programs are compiled on first use with stanc's O1 optimisations
+#' (about 10% faster gradients) and cached in `cache_dir`. With RcppEigen 0.5
+#' and StanHeaders 2.39.1.1, the C++ that O1 generates for these programs does
+#' not compile on x86-64 computers with AVX, which covers most Linux servers
+#' and Intel or AMD computers (stan-dev/rstan#1204). `calibration_fit()` then
+#' compiles them without O1, with a message, and caches that model. It
+#' computes the same quantities, but the rounding differs, so its draws
+#' differ from O1 draws at rounding level, and its gradients are about 10%
+#' slower. To keep O1, and with it results identical to earlier runs,
+#' install RcppEigen 0.3.4.0.2
+#' (`remotes::install_version("RcppEigen", "0.3.4.0.2")`) and restart R; O1
+#' is tried again whenever RcppEigen or StanHeaders changes.
 #' @seealso [calibration_predict()], [calibration_validate()]
 #' @examplesIf interactive() && requireNamespace("rstan", quietly = TRUE)
 #' data("dt_calibration")

@@ -61,10 +61,15 @@ on Linux install the system compilers recommended for R package compilation.
 See the [RStan Getting Started guide](https://github.com/stan-dev/rstan/wiki/RStan-Getting-Started)
 if compilation fails.
 
-**Known issue (December 2026).** RcppEigen 0.5.0.1, released on CRAN on
-3 December 2026, stops rstan from compiling Stan models (seen on Linux), so
-`calibration_fit()` fails with a C++ compilation error. Until StanHeaders
-supports it, install the previous RcppEigen and restart R:
+**Known issue (December 2026).** With RcppEigen 0.5.0.1 (released on CRAN on
+3 December 2026) and StanHeaders 2.39.1.1, the C++ that stanc's O1
+optimisations generate for spDBL's Stan programs does not compile on x86-64
+computers with AVX, which covers most Linux servers and Intel or AMD computers
+([stan-dev/rstan#1204](https://github.com/stan-dev/rstan/issues/1204)).
+`calibration_fit()` then compiles the programs without O1, with a message.
+Calibration works, but gradients are about 10% slower and the draws differ
+from O1 draws at rounding level. To keep O1, and with it results identical to
+earlier runs, install the previous RcppEigen and restart R:
 
 ```r
 install.packages("remotes")

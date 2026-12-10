@@ -33,7 +33,8 @@ fake_draw_array <- function(data, chains, n_iter, with_u) {
 }
 
 # Install the fake rstan back end for the calling test; returns a call log.
-local_fake_rstan <- function(divergent_call = 0L, rhat = 1.001, env = parent.frame()) {
+local_fake_rstan <- function(divergent_call = 0L, rhat = 1.001, env = parent.frame(),
+                             fail_optimised = FALSE) {
   log <- new.env()
   log$calls <- list()
   log$compiled <- character()
@@ -67,8 +68,15 @@ local_fake_rstan <- function(divergent_call = 0L, rhat = 1.001, env = parent.fra
            value = if (low) -10 else -20,
            return_code = if (length(log$optimizing) == 2L) 70L else 0L)
     },
-    stan_model = function(file, ...) {
-      log$compiled <- c(log$compiled, basename(file))
+    # fail_optimised: compiling with stanc's O1 optimisations fails, as it does
+    # with RcppEigen 0.5 and StanHeaders 2.39.1.1 on x86-64 with AVX.
+    stan_model = function(file, ..., allow_optimizations = FALSE) {
+      if (fail_optimised && isTRUE(allow_optimizations)) {
+        cat("Program source:\n  1: // the whole generated C++\n")
+        stop("no member named 'packetSegment'")
+      }
+      log$compiled <- c(log$compiled, paste0(basename(file),
+        if (isTRUE(allow_optimizations)) "" else " (without O1)"))
       methods::new("stanmodel", model_name = basename(file))
     },
     Rhat = function(sims) rhat,
@@ -304,6 +312,50 @@ test_that("Stan models are compiled once and cached in memory and on disk", {
   offline <- spDBL:::.cal_stan_model(FALSE, cache = FALSE)
   expect_identical(offline@model_name, "calibration_offline.stan")
   expect_identical(ls(cache), keys)
+})
+
+test_that("a model that does not compile with O1 is compiled and cached without it", {
+  skip_without_fake_rstan()
+  saved_cache <- clear_stan_cache()
+  on.exit(restore_stan_cache(saved_cache), add = TRUE)
+  cache <- spDBL:::.spdbl_stan_cache
+  dir <- tempfile("stancache")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  log <- local_fake_rstan(fail_optimised = TRUE)
+  output <- utils::capture.output(
+    expect_message(model <- spDBL:::.cal_stan_model(TRUE, cache = TRUE, cache_dir = dir),
+                   "compiled without them"))
+  # rstan's dump of the generated source is not shown.
+  expect_false(any(grepl("Program source", output)))
+  expect_true(methods::is(model, "stanmodel"))
+  expect_identical(log$compiled, "calibration_marginal.stan (without O1)")
+  cached <- basename(list.files(dir))
+  expect_length(cached, 1L)
+  expect_match(cached, paste0("-", utils::packageVersion("RcppEigen"), "-O0[.]rds$"))
+  # From the session cache silently, from disk with a note; no recompilation.
+  expect_silent(spDBL:::.cal_stan_model(TRUE, cache = TRUE, cache_dir = dir))
+  rm(list = ls(cache), envir = cache)
+  expect_message(spDBL:::.cal_stan_model(TRUE, cache = TRUE, cache_dir = dir),
+                 "compiled without stanc's O1")
+  expect_identical(log$compiled, "calibration_marginal.stan (without O1)")
+  # Once O1 compiles (e.g. after RcppEigen or StanHeaders changes, which
+  # changes the keys), the O1 model is compiled, cached and preferred.
+  rm(list = ls(cache), envir = cache)
+  unlink(file.path(dir, cached))
+  log2 <- local_fake_rstan()
+  expect_no_message(spDBL:::.cal_stan_model(TRUE, cache = TRUE, cache_dir = dir))
+  expect_identical(log2$compiled, "calibration_marginal.stan")
+  expect_match(basename(list.files(dir)), "-O1[.]rds$")
+})
+
+test_that("a failure with and without O1 reports both", {
+  skip_without_fake_rstan()
+  saved_cache <- clear_stan_cache()
+  on.exit(restore_stan_cache(saved_cache), add = TRUE)
+  local_mocked_bindings(stan_model = function(file, ..., allow_optimizations = FALSE)
+    stop(if (allow_optimizations) "O1 error" else "plain error"), .package = "rstan")
+  expect_error(suppressMessages(spDBL:::.cal_stan_model(FALSE, cache = FALSE)),
+               "failed with and without.*plain error.*O1 error")
 })
 
 test_that("conditional fits keep chain, iteration and state bookkeeping", {

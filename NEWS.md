@@ -1,5 +1,17 @@
 # spDBL (development version)
 
+## Stan compilation with RcppEigen 0.5
+
+* With RcppEigen 0.5.0.1 and StanHeaders 2.39.1.1, the C++ that stanc's O1
+  optimisations generate for spDBL's Stan programs does not compile on x86-64
+  computers with AVX (stan-dev/rstan#1204), so `calibration_fit()` failed.
+  It now compiles the programs without O1 when compiling with them fails,
+  with a message, and caches that model under a key that names the RcppEigen
+  version, so O1 is tried again when RcppEigen or StanHeaders changes.
+  Without O1, gradients are about 10% slower and draws differ from O1 draws
+  at rounding level. Wherever O1 compiles, nothing changes. rstan's dump of
+  the generated C++ on the failed attempt is no longer printed.
+
 ## Simulating fields from the emulator
 
 * New `emulator_simulate()` draws simulator-like output fields at untried
