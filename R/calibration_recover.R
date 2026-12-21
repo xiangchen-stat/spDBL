@@ -394,7 +394,7 @@ fit_calibration_rstan <- function(emulator, z, U,
     # A fit saved by an earlier run with identical data and settings is
     # reused, so an interrupted calibration resumes where it stopped. The
     # checkpoint stores the data and settings themselves (not a hash), and
-    # they must be identical. Checkpoints written before 1.2.1 stored a hash,
+    # they must be identical. Checkpoints written before 1.3.0 stored a hash,
     # so they are refitted once.
     checkpoint <- if (!is.null(checkpoint_dir))
       file.path(checkpoint_dir, sprintf("conditional_%03d.rds", m))

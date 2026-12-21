@@ -4,7 +4,7 @@ message: >-
   method (Banerjee et al., 2025).
 type: software
 title: "spDBL: Dynamic Bayesian Learning for Spatiotemporal Mechanistic Models"
-version: 1.2.0
+version: 1.3.0
 doi: 10.32614/CRAN.package.spDBL
 license: MIT
 repository-code: "https://github.com/xiangchen-stat/spDBL"

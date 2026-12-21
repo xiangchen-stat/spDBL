@@ -22,7 +22,7 @@ indices to read; a last index of \code{Inf} means the last column. Use
 }
 \value{
 A data frame of the requested block, with numeric columns named
-\code{X} followed by their index in the file. (Versions before 1.2.1
+\code{X} followed by their index in the file. (Versions before 1.3.0
 returned a tibble.)
 }
 \description{
